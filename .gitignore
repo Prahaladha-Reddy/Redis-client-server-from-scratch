@@ -27,7 +27,7 @@
 # Fortran module files
 *.mod
 *.smod
-
+*.rdb
 # Compiled Static libraries
 *.lai
 *.la
