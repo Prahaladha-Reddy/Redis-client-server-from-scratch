@@ -1,11 +1,49 @@
 #include "CLI.h"
-
+#include <vector>
+#include "CommandHandler.h"
+// Simple helper to trim whitespace
+static std::string trim(const std::string &s) {
+    size_t start = s.find_first_not_of(" \t\n\r\f\v");
+    if (start == std::string::npos) return "";
+    size_t end = s.find_last_not_of(" \t\n\r\f\v");
+    return s.substr(start, end - start + 1);
+}
 CLI::CLI(const std::string &host , int port):redisclient(host,port){}
 
-void CLI::run(){
-    if (!redisclient.connectToServer()){
-        std::cerr << "Failed to connect to Redis server" << std::endl;
+
+void CLI::run() {
+    if (!redisclient.connectToServer()) {
         return;
     }
-    std::cout << "Connected to Redis server at " ;
+
+    std::cout << "Connected to Redis at " << redisclient.getSocketFD() << "\n";
+    std::string host = "127.0.0.1"; 
+    int port = 6379;
+
+    while (true) {
+        std::cout << host  << ":" << port << "> ";
+        std::cout.flush();
+        std::string line;
+        if (!std::getline(std::cin, line)) break;
+        line = trim(line);
+        if(line.empty()) continue;
+        if (line == "quit") {
+            std::cout << "Goodbye.\n";
+            break;
+        }
+        if (line == "help") {
+            std::cout << "Displaing help\n";
+            continue;
+        }
+
+        // Split command into tokens
+        std::vector<std::string> args = CommandHandler::splitArgs(line);
+        if(args.empty()) continue;
+
+        for (const auto &arg : args) {
+            std::cout << arg << "\n";
+        }
+    }
+
+
 }
