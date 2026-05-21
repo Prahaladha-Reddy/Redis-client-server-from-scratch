@@ -8,6 +8,7 @@ class CommandHandler {
 public:
     // Split comman into tokens
     static std::vector<std::string> splitArgs(const std::string &input);
+    static std::string buildRESPcommand(const std::vector<std::string> &args);
 
     
 };
